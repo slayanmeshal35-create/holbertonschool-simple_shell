@@ -4,24 +4,19 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
-
 #include "shell.h"
 
 /**
  * execute_command - Executes a command in a child process.
- * @command: Command to execute.
+ * @args: Array of command arguments.
  * @name: Name of the shell program.
  *
  * Return: Exit status of the command.
  */
-int execute_command(char *command, char *name)
+int execute_command(char **args, char *name)
 {
 	pid_t pid;
 	int status;
-	char *args[2];
-
-	args[0] = command;
-	args[1] = NULL;
 
 	pid = fork();
 	if (pid == -1)
@@ -31,7 +26,7 @@ int execute_command(char *command, char *name)
 	}
 	if (pid == 0)
 	{
-		execve(command, args, environ);
+		execve(args[0], args, environ);
 		perror(name);
 		_exit(127);
 	}
@@ -48,6 +43,33 @@ int execute_command(char *command, char *name)
 }
 
 /**
+ * parse_command - Splits a command into arguments.
+ * @line: Input command line.
+ *
+ * Return: Array of arguments or NULL on failure.
+ */
+char **parse_command(char *line)
+{
+	char **args;
+	char *token;
+	size_t i = 0;
+
+	args = malloc((strlen(line) + 1) * sizeof(char *));
+	if (args == NULL)
+		return (NULL);
+
+	token = strtok(line, " \t\r\n");
+	while (token != NULL)
+	{
+		args[i] = token;
+		i++;
+		token = strtok(NULL, " \t\r\n");
+	}
+	args[i] = NULL;
+	return (args);
+}
+
+/**
  * main - Entry point of the simple shell.
  * @argc: Number of arguments.
  * @argv: Array of arguments.
@@ -57,33 +79,32 @@ int execute_command(char *command, char *name)
 int main(int argc, char **argv)
 {
 	char *line = NULL;
-	char *command;
+	char **args;
 	size_t len = 0;
-	ssize_t nread;
 	int status = 0;
 
 	(void)argc;
-
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
 			write(STDOUT_FILENO, "#cisfun$ ", 9);
 
-		nread = getline(&line, &len, stdin);
-		if (nread == -1)
+		if (getline(&line, &len, stdin) == -1)
 		{
 			if (isatty(STDIN_FILENO))
 				write(STDOUT_FILENO, "\n", 1);
 			break;
 		}
-
-		command = strtok(line, " \t\r\n");
-		if (command == NULL)
-			continue;
-
-		status = execute_command(command, argv[0]);
+		args = parse_command(line);
+		if (args == NULL)
+		{
+			free(line);
+			return (1);
+		}
+		if (args[0] != NULL)
+			status = execute_command(args, argv[0]);
+		free(args);
 	}
-
 	free(line);
 	return (status);
 }
