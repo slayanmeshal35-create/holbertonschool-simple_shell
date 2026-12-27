@@ -17,19 +17,29 @@ int execute_command(char **args, char *name)
 {
 	pid_t pid;
 	int status;
+	char *command;
+
+	command = find_command(args[0]);
+	if (command == NULL)
+	{
+		fprintf(stderr, "%s: 1: %s: not found\n", name, args[0]);
+		return (127);
+	}
 
 	pid = fork();
 	if (pid == -1)
 	{
 		perror(name);
+		free(command);
 		return (1);
 	}
 	if (pid == 0)
 	{
-		execve(args[0], args, environ);
+		execve(command, args, environ);
 		perror(name);
 		_exit(127);
 	}
+	free(command);
 	if (waitpid(pid, &status, 0) == -1)
 	{
 		perror(name);
