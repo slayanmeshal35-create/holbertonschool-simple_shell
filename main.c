@@ -111,6 +111,12 @@ int main(int argc, char **argv)
 			free(line);
 			return (1);
 		}
+		if (args[0] != NULL && strcmp(args[0], "exit") == 0)
+		{
+			free(args);
+			free(line);
+			return (status);
+		}
 		if (args[0] != NULL)
 			status = execute_command(args, argv[0]);
 		free(args);
