@@ -7,6 +7,17 @@
 #include "shell.h"
 
 /**
+ * print_environment - Prints the current environment.
+ */
+void print_environment(void)
+{
+	char **env;
+
+	for (env = environ; *env != NULL; env++)
+		printf("%s\n", *env);
+}
+
+/**
  * execute_command - Executes a command in a child process.
  * @args: Array of command arguments.
  * @name: Name of the shell program.
@@ -117,7 +128,9 @@ int main(int argc, char **argv)
 			free(line);
 			return (status);
 		}
-		if (args[0] != NULL)
+		if (args[0] != NULL && strcmp(args[0], "env") == 0)
+			print_environment();
+		else if (args[0] != NULL)
 			status = execute_command(args, argv[0]);
 		free(args);
 	}
