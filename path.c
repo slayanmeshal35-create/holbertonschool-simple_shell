@@ -39,6 +39,7 @@ char *build_path(char *dir, char *command)
  */
 char *find_command(char *command)
 {
+	char **env;
 	char *path, *path_copy, *dir, *full_path;
 
 	if (command == NULL || command[0] == '\0')
@@ -51,7 +52,16 @@ char *find_command(char *command)
 		return (NULL);
 	}
 
-	path = getenv("PATH");
+	path = NULL;
+	for (env = environ; *env != NULL; env++)
+	{
+		if (strncmp(*env, "PATH=", 5) == 0)
+		{
+			path = *env + 5;
+			break;
+		}
+	}
+
 	if (path == NULL)
 		return (NULL);
 
